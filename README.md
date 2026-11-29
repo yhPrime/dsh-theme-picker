@@ -15,7 +15,7 @@ A **theme manager** for DeepSeek Harness: one panel in the right sidebar plus a 
 - **统一的一行一套操作**：不管底层用哪种机制，每行只有两个按钮——「显示 / 隐藏」与「卸载」，徽标只有「使用中 / 未显示 / 待重启」。机制差异不暴露在按钮上，只在徽标的 tooltip 里说明。
 - **软开关（保持启用、只关外观）**：有自己开关的主题不会被停用，而是只关掉外观——插件保持启用、宿主半照常跑、不需要刷新页面。内置适配器：`dsh-cyrene-theme`（`GET/POST /cyrene/state` 带 `rev` 乐观锁，字段 `theme`，落到 `body[data-cyrene-skin]`）。没有适配器的皮肤走 loader 开关，隐藏后需要刷新页面才彻底生效（提示里会写）。
 - **欢迎页形象位运行时占位（v2.3.1+）**：主题隐藏时，管理器自己以 `priority -2` 占住单占位槽 `conversation.hero.brand.mark`，用宿主静态模块表里的 `FISH_LOGO_PATH` 画出那条鲸鱼；显示时撤回、交还主题。不修改第三方包，点一下即切。
-- **关闭态覆盖（v2.3.0+）**：主题自己的开关未必管得住它的全部外观（昔涟主题的欢迎页就是「设计上不跟开关走」）。管理器在隐藏时**自己兜底**：随插件注入一份常驻样式表，按 `body[data-cyrene-skin]` 激活，把主题漏在开关外的部分收回默认（藏掉欢迎页、恢复宿主文案/徽标/交互）。主题升级不会让它失效，也不再需要给第三方包打补丁。
+- **关闭态覆盖（v2.3.0+）**：主题自己的开关未必管得住它的全部外观（昔涟主题的欢迎页就是「设计上不跟开关走」）。管理器在隐藏时**自己兜底**：随插件注入一份常驻样式表，按 `body[data-cyrene-skin]` 激活，把主题漏在开关外的部分收回默认（藏掉欢迎页与侧边栏「✦ 昔涟」入口，恢复宿主文案/徽标/交互）。主题升级不会让它失效，也不再需要给第三方包打补丁。
 - **底座与皮肤分层**：有主题插件在画面上生效时，原生主题区标记为「底层配色」而不是「使用中」——同一时间只有一个主题插件在画面上生效，原生配色只是它脚下的那层。
 - **可见时才轮询**：页签不在前台时停止 8s 轮询；`theme/change` 事件驱动原生主题区实时刷新。
 
@@ -30,9 +30,10 @@ A **theme manager** for DeepSeek Harness: one panel in the right sidebar plus a 
 - 只在 `body[data-dsh-cyrene]:not([data-cyrene-skin="on"])` 下生效；皮肤开着时完全不参与，观感零影响。
 - 藏掉 `.cyre-hero`，并用 `display / pointer-events / user-select: revert` 把主题盖掉的宿主文案、徽标与交互恢复回来。`revert` 表示「丢掉作者层声明」，所以不用猜宿主原本的值，宿主改版也不易失效。
 - 不能只写 `.cyre-hero{display:none}`：主题的规则是 `[class*="_headline"]:has(.cyre-hero){…}`，`:has()` 只看 DOM 存在性、不看 display。
+- 藏掉侧边栏底部的 `.cyre-navbtn`（主题的人格设定入口 `sidebar.footer.action` / `CyreneAction`，画着「✦ 昔涟」的粉色胶囊）：它的样式只挂在 `body[data-dsh-cyrene]` 上、不看皮肤开关，关掉外观后仍是一颗能点的胶囊。入口收掉后人格编辑器仍可从「设置 → 昔涟 · 主题」进。
 - 适配器表在 `SOFT_ADAPTERS` 里，按包名登记 `closedCss`；其它皮肤将来有同类问题时按同一机制加一条即可。
 
-这条路线**不修改第三方包**，所以主题升级不会让「隐藏」失效；代价是耦合主题的 DOM 类名（`.cyre-hero` / `_headline` / `_headlineText` / `_titleGroup` / `_previewBadge`）。上游大改结构时，失效表现是「隐藏不彻底」（不会白屏或崩溃），跑下面的测试会先报。
+这条路线**不修改第三方包**，所以主题升级不会让「隐藏」失效；代价是耦合主题的 DOM 类名（`.cyre-hero` / `.cyre-navbtn` / `_headline` / `_headlineText` / `_titleGroup` / `_previewBadge`）。上游大改结构时，失效表现是「隐藏不彻底」（不会白屏或崩溃），跑下面的测试会先报。
 
 ## 测试 / Tests
 

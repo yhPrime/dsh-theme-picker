@@ -195,10 +195,15 @@ window.__ModuleLoader__.load({
      *
      * 用 `revert` 而不是写死值：这几条属性宿主自己没设、只被主题覆盖，
      * `revert` 等于「丢掉作者层声明」，不用猜宿主原本的值，宿主改版也不易失效。
+     *
+     * 侧边栏底部那个「✦ 昔涟」入口（cyrene 的人格设定）也不在开关范围里：
+     * `.cyre-navbtn` 的样式只挂在 body 的插件属性上、不看它自己的开关，
+     * 隐藏后还会留一颗粉色胶囊。一并收掉；人格编辑器仍可从「设置 → 昔涟 · 主题」进。
      * 作用域锁在「皮肤没开」：皮肤开着时这份样式完全不参与，观感零影响。
      */
     const CLOSED_CYRENE_CSS = `
 body[data-dsh-cyrene]:not([data-cyrene-skin="on"]) .cyre-hero{display:none !important}
+body[data-dsh-cyrene]:not([data-cyrene-skin="on"]) .cyre-navbtn{display:none !important}
 body[data-dsh-cyrene]:not([data-cyrene-skin="on"]) [class*="_headline"]:has(.cyre-hero){grid-template-columns:revert !important;pointer-events:revert !important;user-select:revert !important;-webkit-user-select:revert !important}
 body[data-dsh-cyrene]:not([data-cyrene-skin="on"]) [class*="_headline"]:has(.cyre-hero) [class*="_headlineText"],
 body[data-dsh-cyrene]:not([data-cyrene-skin="on"]) [class*="_headline"]:has(.cyre-hero) [class*="_titleGroup"] > span:not([class]),

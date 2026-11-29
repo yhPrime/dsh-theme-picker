@@ -32,6 +32,7 @@ ok("关闭态样式表注入一份", byTag(app.document, SKIN_TAG).length === 1)
 ok("两份样式表带插件标记", app.styleTags().every((el) => el.dataset.plugin === "dsh-theme-picker"));
 ok("关闭态规则至少三组都挂在「皮肤不是 on」下", (skinCss.match(/:not\(\[data-cyrene-skin="on"\]\)/g) ?? []).length >= 3, skinCss.slice(0, 80));
 ok("皮肤关时整行收掉", skinCss.includes(".cyre-hero{display:none !important}"));
+ok("皮肤关时侧边栏「✦ 昔涟」入口一并收掉", skinCss.includes(".cyre-navbtn{display:none !important}"));
 ok("恢复 pointer-events / user-select", skinCss.includes("pointer-events:revert !important") && skinCss.includes("user-select:revert !important"));
 ok("恢复宿主文案、徽标（display:revert）", skinCss.includes("display:revert !important"));
 ok("关闭态 CSS 里没有模板插值残留", !skinCss.includes("${"));

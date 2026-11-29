@@ -54,7 +54,14 @@ function extractCss(text, marker) {
   const at = start + marker.length;
   const end = text.indexOf("`;", at);
   if (end === -1) throw new Error(marker + " 没有收尾");
-  const css = text.slice(at, end).replace(/\$\{PLACEHOLDER_TEXT\}/g, "有问题？有任务？来找昔涟♪");
+  // 主题的 CSS 是模板字符串，构建期还会塞两处常量：
+  //   ${PLACEHOLDER_TEXT}       输入框里的占位提示
+  //   ${HERO_TITLE_CSS_DEFAULT} 欢迎页标题的默认样式（设置页里那份默认值）
+  // 两处都与主题开关无关，就地换中性值；若还残留 ${，说明主题又加了新插值，直接报错提醒。
+  const css = text
+    .slice(at, end)
+    .replace(/\$\{PLACEHOLDER_TEXT\}/g, "有问题？有任务？来找昔涟♪")
+    .replace(/\$\{HERO_TITLE_CSS_DEFAULT\}/g, "/* hero-title-default */");
   if (css.includes("${")) throw new Error(marker + " 里还有插值残留");
   return css;
 }
@@ -126,6 +133,7 @@ try {
       legacyText: box("#legacy-text"),
       badge: box("#badge"),
       headline: box("#headline"),
+      navbtn: box(".cyre-navbtn"),
     };
   }, skin);
 
@@ -140,6 +148,7 @@ try {
   ok("皮肤关：「预览版」徽标回来", visible(off.badge), off.badge);
   ok("皮肤关：整行恢复可交互（pointer-events）", off.headline !== null && off.headline.pointerEvents !== "none", off.headline?.pointerEvents);
   ok("皮肤关：整行恢复可选字（user-select）", off.headline !== null && off.headline.userSelect !== "none", off.headline?.userSelect);
+  ok("皮肤关：侧边栏「✦ 昔涟」入口一并收掉", hidden(off.navbtn), off.navbtn);
 
   const on = await measure("on");
   await page.screenshot({ path: join(SHOT, "skin-on.png") });
@@ -147,10 +156,12 @@ try {
   ok("皮肤开：宿主文案被藏（两种落点都覆盖）", hidden(on.hostTitle) && hidden(on.legacyText), { host: on.hostTitle, legacy: on.legacyText });
   ok("皮肤开：「预览版」徽标被收掉", hidden(on.badge), on.badge);
   ok("皮肤开：整行不接指针", on.headline !== null && on.headline.pointerEvents === "none", on.headline?.pointerEvents);
+  ok("皮肤开：侧边栏「✦ 昔涟」入口照常显示", visible(on.navbtn), on.navbtn);
 
   const none = await measure("none");
   await page.screenshot({ path: join(SHOT, "skin-none.png") });
   ok("还没戴皮肤（无 cyrene 属性）：管理器样式完全惰性，昔涟照常显示", visible(none.hero), none.hero);
+  ok("还没戴皮肤：侧边栏入口不受影响", visible(none.navbtn), none.navbtn);
 
   const back = await measure("off");
   await page.screenshot({ path: join(SHOT, "skin-back-off.png") });
